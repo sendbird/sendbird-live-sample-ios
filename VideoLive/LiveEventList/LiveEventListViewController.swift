@@ -53,7 +53,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         refreshControl.addTarget(self, action: #selector(pullToRefresh(_:)), for: .valueChanged)
 
         self.navigationController?.interactivePopGestureRecognizer?.delegate = nil
-        self.navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleLabel)
+        self.navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleBarView)
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: rightBarButton)
 
         fetchLiveEvents()
@@ -61,11 +61,24 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
     open lazy var rightBarButton: UIButton = {
         let button = UIButton()
+        let font = UIFont.systemFont(ofSize: 16, weight: .medium)
         button.setTitle("Go Live", for: .normal)
         button.isUserInteractionEnabled = true
         button.setTitleColor(.appAccent, for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        button.titleLabel?.font = font
         button.addTarget(self, action: #selector(clickGoLive(_:)), for: .touchUpInside)
+        if #available(iOS 26.0, *) {
+            // Pad the button itself rather than a container, so that the whole capsule responds to taps.
+            var configuration = UIButton.Configuration.plain()
+            configuration.contentInsets = Self.barItemPadding
+            // A button with a configuration ignores `titleLabel.font`, so set the font here as well.
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = font
+                return attributes
+            }
+            button.configuration = configuration
+        }
         return button
     }()
 
@@ -76,6 +89,29 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         label.textColor = .appTextPrimary
         return label
     }()
+
+    /// The view for the left bar item: `titleLabel`, with padding from iOS 26.
+    open lazy var titleBarView: UIView = {
+        guard #available(iOS 26.0, *) else { return titleLabel }
+        // Use constraints for the padding. Padding from layout margins (a `UIStackView`) did not keep its value
+        // in the navigation bar on iOS 26: 12pt came out as 6pt.
+        let containerView = UIView()
+        let padding = Self.barItemPadding
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(titleLabel)
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: padding.top),
+            titleLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -padding.bottom),
+            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: padding.leading),
+            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -padding.trailing)
+        ])
+        return containerView
+    }()
+
+    /// From iOS 26, the navigation bar puts each bar item in a Liquid Glass capsule. For a custom view, the capsule
+    /// is only as wide as the view, so the text touches the edges of the capsule unless the view has its own padding.
+    /// Earlier versions draw no capsule, so the padding is applied only from iOS 26.
+    static let barItemPadding = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
 
     open override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
