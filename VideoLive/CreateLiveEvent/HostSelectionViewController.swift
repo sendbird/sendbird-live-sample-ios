@@ -171,7 +171,8 @@ class SelectedHostTableViewCell: SBUTableViewCell, SelectedHostTableViewCellProt
                 color: .appAccent,
                 font: SBUFontSet.button2,
                 textAlignment: .center
-            )
+            ),
+            oneTimetheme: .opaqueActionSheet()
         )
     }
 }

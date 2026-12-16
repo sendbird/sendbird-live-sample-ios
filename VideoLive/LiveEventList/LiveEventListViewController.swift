@@ -206,7 +206,8 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
                     SBUActionSheet.show(
                         items: [descriptionItem, hostItem, participantItem],
-                        cancelItem: cancelItem
+                        cancelItem: cancelItem,
+                        oneTimetheme: .opaqueActionSheet()
                     )
                 } else {
                     self.enterLiveEvent(liveEvent)

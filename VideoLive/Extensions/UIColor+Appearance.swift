@@ -57,3 +57,19 @@ extension SBUTheme {
         SBUTheme.set(colorScheme: colorScheme)
     }
 }
+
+extension SBUComponentTheme {
+    /// A theme for `SBUActionSheet` that keeps the sheet opaque.
+    ///
+    /// From iOS 26, Sendbird UIKit applies the Liquid Glass style and makes the component background clear,
+    /// but `SBUActionSheet` doesn't draw a glass effect behind its items, so the screen behind the sheet shows through.
+    /// This theme gives the items the same opaque background as the style without Liquid Glass.
+    static func opaqueActionSheet(colorScheme: SBUThemeColorScheme = SBUTheme.colorScheme) -> SBUComponentTheme {
+        let isDark = colorScheme == .dark
+        let theme: SBUComponentTheme = isDark ? .dark : .light
+        theme.$backgroundColorAdaptive.updateValues(
+            liquidGlass: isDark ? SBUColorSet.background500 : SBUColorSet.background50
+        )
+        return theme
+    }
+}

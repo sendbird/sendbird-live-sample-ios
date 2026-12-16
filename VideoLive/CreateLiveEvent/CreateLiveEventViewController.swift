@@ -147,6 +147,7 @@ class CreateLiveEventViewController: UIViewController, UINavigationControllerDel
                 ? [removeItem, cameraItem, libraryItem]
                 : [cameraItem, libraryItem],
             cancelItem: cancelItem,
+            oneTimetheme: .opaqueActionSheet(),
             delegate: self
         )
 

@@ -180,7 +180,7 @@ class LiveEventViewController: UIViewController {
             SBUActionSheet.show(
                 items: items,
                 cancelItem: cancelItem,
-                oneTimetheme: .dark
+                oneTimetheme: .opaqueActionSheet(colorScheme: .dark)
             )
         } else {
             liveEvent.exit { _ in
