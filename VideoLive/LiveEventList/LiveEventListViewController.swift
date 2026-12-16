@@ -15,11 +15,13 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
     @IBOutlet var tableView: UITableView!
 
-    lazy var emptyView: SBUEmptyView = {
-       let view = SBLEmptyView()
+    lazy var emptyView: SBUEmptyView = makeEmptyView()
+
+    func makeEmptyView() -> SBUEmptyView {
+        let view = SBLEmptyView()
         view.delegate = self
         return view
-    }()
+    }
 
     open var refreshControl = UIRefreshControl()
 
@@ -51,7 +53,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         refreshControl.addTarget(self, action: #selector(pullToRefresh(_:)), for: .valueChanged)
 
         self.navigationController?.interactivePopGestureRecognizer?.delegate = nil
-        self.navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleLabel)
+        self.navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleBarView)
         self.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: rightBarButton)
 
         fetchLiveEvents()
@@ -59,11 +61,24 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
     open lazy var rightBarButton: UIButton = {
         let button = UIButton()
+        let font = UIFont.systemFont(ofSize: 16, weight: .medium)
         button.setTitle("Go Live", for: .normal)
         button.isUserInteractionEnabled = true
-        button.setTitleColor(SBUColorSet.primary300, for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        button.setTitleColor(.appAccent, for: .normal)
+        button.titleLabel?.font = font
         button.addTarget(self, action: #selector(clickGoLive(_:)), for: .touchUpInside)
+        if #available(iOS 26.0, *) {
+            // Pad the button itself rather than a container, so that the whole capsule responds to taps.
+            var configuration = UIButton.Configuration.plain()
+            configuration.contentInsets = Self.barItemPadding
+            // A button with a configuration ignores `titleLabel.font`, so set the font here as well.
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = font
+                return attributes
+            }
+            button.configuration = configuration
+        }
         return button
     }()
 
@@ -71,14 +86,38 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         let label = UILabel()
         label.text = "Live Events"
         label.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        label.textColor = .appTextPrimary
         return label
     }()
+
+    /// The view for the left bar item: `titleLabel`, with padding from iOS 26.
+    open lazy var titleBarView: UIView = {
+        guard #available(iOS 26.0, *) else { return titleLabel }
+        // Use constraints for the padding. Padding from layout margins (a `UIStackView`) did not keep its value
+        // in the navigation bar on iOS 26: 12pt came out as 6pt.
+        let containerView = UIView()
+        let padding = Self.barItemPadding
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        containerView.addSubview(titleLabel)
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: padding.top),
+            titleLabel.bottomAnchor.constraint(equalTo: containerView.bottomAnchor, constant: -padding.bottom),
+            titleLabel.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: padding.leading),
+            titleLabel.trailingAnchor.constraint(equalTo: containerView.trailingAnchor, constant: -padding.trailing)
+        ])
+        return containerView
+    }()
+
+    /// From iOS 26, the navigation bar puts each bar item in a Liquid Glass capsule. For a custom view, the capsule
+    /// is only as wide as the view, so the text touches the edges of the capsule unless the view has its own padding.
+    /// Earlier versions draw no capsule, so the padding is applied only from iOS 26.
+    static let barItemPadding = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
 
     open override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.navigationController?.navigationBar.isHidden = false
 
-        self.navigationController?.sbu_setupNavigationBarAppearance(tintColor: .white)
+        self.navigationController?.sbu_setupNavigationBarAppearance(tintColor: .appElevatedBackground)
         self.setNeedsStatusBarAppearanceUpdate()
     }
 
@@ -90,6 +129,19 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
     open override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         self.tabBarController?.tabBar.isHidden = true
+    }
+
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else { return }
+
+        // `SBUEmptyView` takes its colors from `SBUTheme` and draws some of them into its icons when it is created,
+        // so update the theme first and then create the view again.
+        SBUTheme.syncColorScheme(with: traitCollection)
+        let type = self.emptyView.type
+        self.emptyView = self.makeEmptyView()
+        self.tableView.backgroundView = self.emptyView
+        self.emptyView.reloadData(type)
     }
 
     @objc func pullToRefresh(_ sender: Any?) {
@@ -145,7 +197,6 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Oops!",
                         message: "Can't enter an ended live event",
-                        oneTimetheme: .light,
                         confirmButtonItem: .init(title: "OK", completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )
@@ -154,7 +205,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                 if liveEvent.myRole == .host {
                     let descriptionItem = SBUActionSheetItem(
                         title: "Choose your role",
-                        color: SBUColorSet.onlight02,
+                        color: .appTextSecondary,
                         textAlignment: .center,
                         completionHandler: nil
                     )
@@ -183,7 +234,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     )
                     let cancelItem = SBUActionSheetItem(
                         title: SBUStringSet.Cancel,
-                        color: SBUColorSet.primary300,
+                        color: .appAccent,
                         completionHandler: nil
                     )
 
@@ -192,7 +243,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUActionSheet.show(
                         items: [descriptionItem, hostItem, participantItem],
                         cancelItem: cancelItem,
-                        oneTimetheme: .light
+                        oneTimetheme: .opaqueActionSheet()
                     )
                 } else {
                     self.enterLiveEvent(liveEvent)
@@ -214,7 +265,6 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Can't enter yet",
                         message: "This live event will open soon.",
-                        oneTimetheme: .light,
                         confirmButtonItem: .init(title: SBUStringSet.OK, completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )

@@ -57,22 +57,36 @@ class LiveEventListCell: UITableViewCell {
         
         switch liveEvent.state {
         case .created:
-            statusLabel.backgroundColor = SBUColorSet.primary100
-            statusLabel.textColor = SBUColorSet.primary400
+            statusLabel.backgroundColor = StatusColor.upcomingBackground
+            statusLabel.textColor = StatusColor.upcomingText
             self.statusLabel.text = "UPCOMING"
         case .ready:
-            statusLabel.backgroundColor = UIColor(red: 200/255, green: 217/255, blue: 250/255, alpha: 1.0)
-            statusLabel.textColor = UIColor(red: 48/255, green: 48/255, blue: 143/255, alpha: 1.0)
+            statusLabel.backgroundColor = StatusColor.openBackground
+            statusLabel.textColor = StatusColor.openText
             self.statusLabel.text = "OPEN"
         case .ongoing:
             statusLabel.backgroundColor = SBUColorSet.error300
             statusLabel.textColor = SBUColorSet.background50
             self.statusLabel.text = "LIVE"
         case .ended:
-            statusLabel.backgroundColor = SBUColorSet.background200
-            statusLabel.textColor = SBUColorSet.onlight02
+            statusLabel.backgroundColor = StatusColor.endedBackground
+            statusLabel.textColor = StatusColor.endedText
             self.statusLabel.text = "ENDED"
         @unknown default: break
         }
     }
+}
+
+/// Colors of the status badge. The pale badges are swapped for darker ones in dark appearance.
+private enum StatusColor {
+    static let upcomingBackground = UIColor(light: SBUColorSet.primaryExtraLight, dark: SBUColorSet.primaryExtraDark)
+    static let upcomingText = UIColor(light: SBUColorSet.primaryDark, dark: SBUColorSet.primaryExtraLight)
+
+    private static let paleBlue = UIColor(red: 200/255, green: 217/255, blue: 250/255, alpha: 1.0)
+    private static let navy = UIColor(red: 48/255, green: 48/255, blue: 143/255, alpha: 1.0)
+    static let openBackground = UIColor(light: paleBlue, dark: navy)
+    static let openText = UIColor(light: navy, dark: paleBlue)
+
+    static let endedBackground = UIColor(light: SBUColorSet.background200, dark: SBUColorSet.background400)
+    static let endedText = UIColor(light: SBUColorSet.onLightTextMidEmphasis, dark: SBUColorSet.onDarkTextMidEmphasis)
 }

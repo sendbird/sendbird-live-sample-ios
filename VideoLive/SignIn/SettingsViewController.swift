@@ -31,8 +31,19 @@ class SettingsViewController: UIViewController {
         self.appIdLabel.text = SendbirdLive.applicationId
 
         self.signOutButton.layer.borderWidth = 1
-        self.signOutButton.layer.borderColor = UIColor.black.cgColor
         self.signOutButton.layer.cornerRadius = 4
+        self.updateSignOutButtonBorderColor()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else { return }
+        self.updateSignOutButtonBorderColor()
+    }
+
+    /// `CGColor` doesn't follow the light/dark appearance, so resolve it again whenever the appearance changes.
+    private func updateSignOutButtonBorderColor() {
+        self.signOutButton.layer.borderColor = UIColor.appTextPrimary.resolvedColor(with: traitCollection).cgColor
     }
 
     @IBAction func didTouchSignOut() {

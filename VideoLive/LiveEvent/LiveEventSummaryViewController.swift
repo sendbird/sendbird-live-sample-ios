@@ -36,7 +36,8 @@ class LiveEventSummaryViewController: SBUBaseViewController, UITableViewDelegate
 
     public lazy var closeButton: UIButton = {
         let button = UIButton()
-        button.setImage(SBUIconSet.iconClose.sbu_with(tintColor: SBUColorSet.ondark01), for: .normal)
+        button.setImage(SBUIconSet.iconClose.withRenderingMode(.alwaysTemplate), for: .normal)
+        button.tintColor = .appTextPrimary
         button.addTarget(
             self,
             action: #selector(onClickClose),
@@ -130,19 +131,20 @@ class LiveEventSummaryViewController: SBUBaseViewController, UITableViewDelegate
 
     open override func setupStyles() {
         self.tableView.backgroundColor = .clear
-        self.tableView.separatorColor = SBUColorSet.ondark04
+        self.tableView.separatorColor = .appSeparator
 
-        self.view.backgroundColor = SBUColorSet.background600
+        self.view.backgroundColor = .appBackground
 
-        self.titleLabel.textColor = SBUColorSet.ondark01
+        self.titleLabel.textColor = .appTextPrimary
         self.titleLabel.font = SBUFontSet.h1
 
         if let coverURL = liveEvent.coverURL {
             self.coverImageView.loadImage(urlString: coverURL)
             self.coverImageView.contentMode = .scaleAspectFill
         } else {
-            self.coverImageView.image = SBUIconSet.iconUser.resize(with: CGSize(width: 27, height: 27)).sbu_with(tintColor: SBUColorSet.onlight01)
-            self.coverImageView.backgroundColor = SBUColorSet.background200
+            self.coverImageView.image = SBUIconSet.iconUser.resize(with: CGSize(width: 27, height: 27)).withRenderingMode(.alwaysTemplate)
+            self.coverImageView.tintColor = .appPlaceholderIcon
+            self.coverImageView.backgroundColor = .appPlaceholderBackground
             self.coverImageView.contentMode = .center
         }
 
@@ -230,9 +232,9 @@ class LiveEventSummaryTableViewCell: SBUTableViewCell {
         self.backgroundColor = .clear
 
         self.titleLabel.font = SBUFontSet.body2
-        self.titleLabel.textColor = SBUColorSet.ondark02
+        self.titleLabel.textColor = .appTextSecondary
 
         self.descriptionLabel.font = SBUFontSet.body1
-        self.descriptionLabel.textColor = SBUColorSet.ondark01
+        self.descriptionLabel.textColor = .appTextPrimary
     }
 }

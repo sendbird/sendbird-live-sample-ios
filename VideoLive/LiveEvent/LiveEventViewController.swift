@@ -81,6 +81,9 @@ class LiveEventViewController: UIViewController {
         }
     }
 
+    // The live event screen shows video, so it stays dark regardless of the system appearance.
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
     open override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
@@ -103,6 +106,7 @@ class LiveEventViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        self.overrideUserInterfaceStyle = .dark
         liveEvent.addDelegate(self, forKey: "LiveEventViewController")
         
         collectionView.register(UINib(nibName: "HostCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "host")
@@ -176,7 +180,7 @@ class LiveEventViewController: UIViewController {
             SBUActionSheet.show(
                 items: items,
                 cancelItem: cancelItem,
-                oneTimetheme: .dark
+                oneTimetheme: .opaqueActionSheet(colorScheme: .dark)
             )
         } else {
             liveEvent.exit { _ in
@@ -299,6 +303,7 @@ extension LiveEventViewController: LiveEventDelegate {
         } else {
             SBUAlertView.show(
                 title: "Live Event has ended",
+                oneTimetheme: .dark,
                 confirmButtonItem: .init(title: "Okay", completionHandler: { _ in
                     DispatchQueue.main.async {
                         self.navigationController?.popViewController(animated: true)
@@ -316,6 +321,7 @@ extension LiveEventViewController: LiveEventDelegate {
     func didExit(_ liveEvent: SendbirdLiveSDK.LiveEvent, error: Error) {
         SBUAlertView.show(
             title: "You have been disconnected from the Live Event",
+            oneTimetheme: .dark,
             confirmButtonItem: .init(title: "Okay", completionHandler: { _ in
                 DispatchQueue.main.async {
                     self.navigationController?.popViewController(animated: true)
