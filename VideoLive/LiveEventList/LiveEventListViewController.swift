@@ -15,11 +15,13 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
     @IBOutlet var tableView: UITableView!
 
-    lazy var emptyView: SBUEmptyView = {
-       let view = SBLEmptyView()
+    lazy var emptyView: SBUEmptyView = makeEmptyView()
+
+    func makeEmptyView() -> SBUEmptyView {
+        let view = SBLEmptyView()
         view.delegate = self
         return view
-    }()
+    }
 
     open var refreshControl = UIRefreshControl()
 
@@ -61,7 +63,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         let button = UIButton()
         button.setTitle("Go Live", for: .normal)
         button.isUserInteractionEnabled = true
-        button.setTitleColor(SBUColorSet.primary300, for: .normal)
+        button.setTitleColor(.appAccent, for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         button.addTarget(self, action: #selector(clickGoLive(_:)), for: .touchUpInside)
         return button
@@ -71,6 +73,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         let label = UILabel()
         label.text = "Live Events"
         label.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        label.textColor = .appTextPrimary
         return label
     }()
 
@@ -78,7 +81,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
         super.viewWillAppear(animated)
         self.navigationController?.navigationBar.isHidden = false
 
-        self.navigationController?.sbu_setupNavigationBarAppearance(tintColor: .white)
+        self.navigationController?.sbu_setupNavigationBarAppearance(tintColor: .appElevatedBackground)
         self.setNeedsStatusBarAppearanceUpdate()
     }
 
@@ -90,6 +93,19 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
     open override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         self.tabBarController?.tabBar.isHidden = true
+    }
+
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else { return }
+
+        // `SBUEmptyView` takes its colors from `SBUTheme` and draws some of them into its icons when it is created,
+        // so update the theme first and then create the view again.
+        SBUTheme.syncColorScheme(with: traitCollection)
+        let type = self.emptyView.type
+        self.emptyView = self.makeEmptyView()
+        self.tableView.backgroundView = self.emptyView
+        self.emptyView.reloadData(type)
     }
 
     @objc func pullToRefresh(_ sender: Any?) {
@@ -145,7 +161,6 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Oops!",
                         message: "Can't enter an ended live event",
-                        oneTimetheme: .light,
                         confirmButtonItem: .init(title: "OK", completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )
@@ -154,7 +169,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                 if liveEvent.myRole == .host {
                     let descriptionItem = SBUActionSheetItem(
                         title: "Choose your role",
-                        color: SBUColorSet.onlight02,
+                        color: .appTextSecondary,
                         textAlignment: .center,
                         completionHandler: nil
                     )
@@ -183,7 +198,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     )
                     let cancelItem = SBUActionSheetItem(
                         title: SBUStringSet.Cancel,
-                        color: SBUColorSet.primary300,
+                        color: .appAccent,
                         completionHandler: nil
                     )
 
@@ -191,8 +206,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
 
                     SBUActionSheet.show(
                         items: [descriptionItem, hostItem, participantItem],
-                        cancelItem: cancelItem,
-                        oneTimetheme: .light
+                        cancelItem: cancelItem
                     )
                 } else {
                     self.enterLiveEvent(liveEvent)
@@ -214,7 +228,6 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Can't enter yet",
                         message: "This live event will open soon.",
-                        oneTimetheme: .light,
                         confirmButtonItem: .init(title: SBUStringSet.OK, completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )
