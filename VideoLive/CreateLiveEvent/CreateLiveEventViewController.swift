@@ -142,12 +142,11 @@ class CreateLiveEventViewController: UIViewController, UINavigationControllerDel
 
         self.view.endEditing(true)
 
-        SBUActionSheet.show(
+        SBUActionSheet.showOpaque(
             items: coverImage != nil
                 ? [removeItem, cameraItem, libraryItem]
                 : [cameraItem, libraryItem],
             cancelItem: cancelItem,
-            oneTimetheme: .opaqueActionSheet(),
             delegate: self
         )
 

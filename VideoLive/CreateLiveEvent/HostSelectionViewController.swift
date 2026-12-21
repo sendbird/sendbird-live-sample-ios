@@ -150,7 +150,7 @@ class SelectedHostTableViewCell: SBUTableViewCell, SelectedHostTableViewCellProt
     }
 
     @IBAction func didTapActionButton(_ sender: Any) {
-        SBUActionSheet.show(
+        SBUActionSheet.showOpaque(
             items: [
                 SBUActionSheetItem(
                     title: userId,
@@ -172,8 +172,7 @@ class SelectedHostTableViewCell: SBUTableViewCell, SelectedHostTableViewCellProt
                 color: .appAccent,
                 font: SBUFontSet.button2,
                 textAlignment: .center
-            ),
-            oneTimetheme: .opaqueActionSheet()
+            )
         )
     }
 }

@@ -38,6 +38,11 @@ extension UIColor {
         }
     }
 
+    /// Returns the fixed color this color takes in `colorScheme`, so that it no longer changes with the appearance.
+    func resolved(for colorScheme: SBUThemeColorScheme) -> UIColor {
+        resolvedColor(with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light))
+    }
+
     private static func asset(_ name: String) -> UIColor {
         guard let color = UIColor(named: name) else {
             fatalError("Color asset '\(name)' is missing from Assets.xcassets")
@@ -64,12 +69,36 @@ extension SBUComponentTheme {
     /// From iOS 26, Sendbird UIKit applies the Liquid Glass style and makes the component background clear,
     /// but `SBUActionSheet` doesn't draw a glass effect behind its items, so the screen behind the sheet shows through.
     /// This theme gives the items the same opaque background as the style without Liquid Glass.
-    static func opaqueActionSheet(colorScheme: SBUThemeColorScheme = SBUTheme.colorScheme) -> SBUComponentTheme {
+    static func opaqueActionSheet(colorScheme: SBUThemeColorScheme) -> SBUComponentTheme {
         let isDark = colorScheme == .dark
         let theme: SBUComponentTheme = isDark ? .dark : .light
         theme.$backgroundColorAdaptive.updateValues(
             liquidGlass: isDark ? SBUColorSet.background500 : SBUColorSet.background50
         )
         return theme
+    }
+}
+
+extension SBUActionSheet {
+    /// Shows an action sheet in the current color scheme, with the opaque background of `opaqueActionSheet(colorScheme:)`.
+    ///
+    /// The sheet draws its background once, when it's shown, so it keeps that color scheme even if the appearance
+    /// changes while it's open. The item colors are fixed to the same color scheme here so that they keep matching
+    /// the background. Otherwise an app color, which follows the appearance, could end up white on a white sheet.
+    static func showOpaque(
+        items: [SBUActionSheetItem],
+        cancelItem: SBUActionSheetItem,
+        delegate: SBUActionSheetDelegate? = nil
+    ) {
+        let colorScheme = SBUTheme.colorScheme
+        for item in items + [cancelItem] {
+            item.color = item.color?.resolved(for: colorScheme)
+        }
+        show(
+            items: items,
+            cancelItem: cancelItem,
+            oneTimetheme: .opaqueActionSheet(colorScheme: colorScheme),
+            delegate: delegate
+        )
     }
 }
