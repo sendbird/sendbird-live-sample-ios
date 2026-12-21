@@ -45,7 +45,6 @@ class SignInViewController: UIViewController {
         SBUGlobals.currentUser = .init(userId: userId)
         SBUGlobals.accessToken = accessToken
         SBUGlobals.applicationId = appId
-        SBUTheme.set(theme: .dark)
 
         self.signInButton.isEnabled = false
 

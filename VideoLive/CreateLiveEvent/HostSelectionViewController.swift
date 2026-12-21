@@ -25,19 +25,20 @@ class HostSelectionViewController: UITableViewController, HostSelectionDelegate 
 
         let barButton = UIBarButtonItem(
             image: SBUIconSet.iconPlus
-                .sbu_with(tintColor: SBUColorSet.primary200)
-                .resize(with: CGSize(width: 24, height: 24)),
+                .resize(with: CGSize(width: 24, height: 24))
+                .withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(didTapRightBarButton)
         )
+        barButton.tintColor = .appAccent
         barButton.isEnabled = selectedUserIds.count < 10
         self.rightBarButton = barButton
 
         let title = UILabel()
         title.text = "Users who can be host"
         title.font = SBUFontSet.h3
-        title.textColor = SBUColorSet.ondark01
+        title.textColor = .appTextPrimary
         self.navigationItem.titleView = title
     }
 
@@ -46,7 +47,7 @@ class HostSelectionViewController: UITableViewController, HostSelectionDelegate 
             title: "Add user",
             needInputField: true,
             placeHolder: "Enter user ID",
-            oneTimetheme: .dark,
+            oneTimetheme: SBUTheme.componentTheme,
             confirmButtonItem: SBUAlertButtonItem(
                 title: "Add",
                 completionHandler: { info in
@@ -144,21 +145,22 @@ class SelectedHostTableViewCell: SBUTableViewCell, SelectedHostTableViewCellProt
             self.userIdLabel.text = userId
         }
 
-        self.profileImageView.image = SBUIconSet.iconUser.resize(with: CGSize(width: 20, height: 20)).sbu_with(tintColor: SBUColorSet.onlight01)
+        self.profileImageView.image = SBUIconSet.iconUser.resize(with: CGSize(width: 20, height: 20)).withRenderingMode(.alwaysTemplate)
+        self.profileImageView.tintColor = .appPlaceholderIcon
     }
 
     @IBAction func didTapActionButton(_ sender: Any) {
-        SBUActionSheet.show(
+        SBUActionSheet.showOpaque(
             items: [
                 SBUActionSheetItem(
                     title: userId,
-                    color: SBUColorSet.ondark02,
+                    color: .appTextSecondary,
                     font: SBUFontSet.body2,
                     textAlignment: .center
                 ),
                 SBUActionSheetItem(
                     title: "Remove",
-                    color: SBUColorSet.ondark01,
+                    color: .appTextPrimary,
                     font: SBUFontSet.subtitle1,
                     textAlignment: .center
                 ) {
@@ -167,11 +169,10 @@ class SelectedHostTableViewCell: SBUTableViewCell, SelectedHostTableViewCellProt
             ],
             cancelItem: SBUActionSheetItem(
                 title: SBUStringSet.Cancel,
-                color: SBUColorSet.primary200,
+                color: .appAccent,
                 font: SBUFontSet.button2,
                 textAlignment: .center
-            ),
-            oneTimetheme: .dark
+            )
         )
     }
 }

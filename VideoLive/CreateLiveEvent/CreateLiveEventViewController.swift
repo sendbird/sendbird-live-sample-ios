@@ -43,35 +43,35 @@ class CreateLiveEventViewController: UIViewController, UINavigationControllerDel
             target: self,
             action: #selector(didTapLeftBarButton)
         )
-        backButton.tintColor = SBUColorSet.primary200
+        backButton.tintColor = .appAccent
         let createButton =  UIBarButtonItem(
             title: "Create",
             style: .plain,
             target: self,
             action: #selector(didTapRightBarButton)
         )
-        createButton.tintColor = SBUColorSet.primary200
+        createButton.tintColor = .appAccent
         createButton.setTitleTextAttributes([.font: SBUFontSet.button2], for: .normal)
         self.navigationItem.leftBarButtonItem = backButton
         self.navigationItem.rightBarButtonItem = createButton
 
         self.navigationController?.sbu_setupNavigationBarAppearance(
-            tintColor: SBUColorSet.background500,
+            tintColor: .appElevatedBackground,
             shadowColor: .clear
         )
 
         let title = UILabel()
         title.text = "New Live Event"
         title.font = SBUFontSet.h3
-        title.textColor = SBUColorSet.ondark01
+        title.textColor = .appTextPrimary
         self.navigationItem.titleView = title
 
         titleTextField.font = SBUFontSet.subtitle1
-        titleTextField.textColor = SBUColorSet.ondark01
-        titleTextField.tintColor = SBUColorSet.ondark01
+        titleTextField.textColor = .appTextPrimary
+        titleTextField.tintColor = .appTextPrimary
         titleTextField.attributedPlaceholder = NSAttributedString(
             string: "Add a title",
-            attributes: [NSAttributedString.Key.foregroundColor: SBUColorSet.ondark03]
+            attributes: [NSAttributedString.Key.foregroundColor: UIColor.appTextTertiary]
         )
     }
 
@@ -136,18 +136,17 @@ class CreateLiveEventViewController: UIViewController, UINavigationControllerDel
         )
         let cancelItem = SBUActionSheetItem(
             title: SBUStringSet.Cancel,
-            color: SBUColorSet.primary200,
+            color: .appAccent,
             completionHandler: nil
         )
 
         self.view.endEditing(true)
 
-        SBUActionSheet.show(
+        SBUActionSheet.showOpaque(
             items: coverImage != nil
                 ? [removeItem, cameraItem, libraryItem]
                 : [cameraItem, libraryItem],
             cancelItem: cancelItem,
-            oneTimetheme: .dark,
             delegate: self
         )
 
