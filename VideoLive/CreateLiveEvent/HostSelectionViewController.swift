@@ -47,6 +47,7 @@ class HostSelectionViewController: UITableViewController, HostSelectionDelegate 
             title: "Add user",
             needInputField: true,
             placeHolder: "Enter user ID",
+            oneTimetheme: SBUTheme.componentTheme,
             confirmButtonItem: SBUAlertButtonItem(
                 title: "Add",
                 completionHandler: { info in

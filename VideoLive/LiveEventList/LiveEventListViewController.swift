@@ -197,6 +197,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Oops!",
                         message: "Can't enter an ended live event",
+                        oneTimetheme: SBUTheme.componentTheme,
                         confirmButtonItem: .init(title: "OK", completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )
@@ -265,6 +266,7 @@ open class LiveEventListViewController: UIViewController, UITableViewDelegate, U
                     SBUAlertView.show(
                         title: "Can't enter yet",
                         message: "This live event will open soon.",
+                        oneTimetheme: SBUTheme.componentTheme,
                         confirmButtonItem: .init(title: SBUStringSet.OK, completionHandler: { _ in }),
                         cancelButtonItem: nil
                     )
